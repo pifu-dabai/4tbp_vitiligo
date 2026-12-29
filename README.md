@@ -1,77 +1,109 @@
-markdown
 # 4-tBP-associated vitiligo: computational AOP framework
-
 
 ## Overview
 
-This repository contains the custom R, Python, and shell scripts used to generate the computational results reported in:
+This repository supports the computational study:
 
-> **Huiwei Wang, Xin Lia, Mingxuan Ma, Henan Si, Bing Han, Lei Yao, Junfeng Zhou, Shuyue Yang, Wei Yang, Qin Hao*, Yu Zhen*, Shanshan Li*
-.** *[Manuscript title].* npj [Journal name] (2026). https://doi.org/[manuscript DOI]
+> **Salmon Module–Guided Prioritization of Four Melanogenesis-Related Genes in a Systems Toxicology Analysis Linking 4-tert-Butylphenol Exposure to Vitiligo**
 
-The study integrates bulk and single-cell transcriptomic analyses, ensemble machine learning, immune-cell deconvolution, molecular docking, and 100-ns molecular dynamics simulations to construct a putative adverse outcome pathway (AOP) linking predicted 4-tert-butylphenol (4-tBP) interactions with melanocyte dysfunction and immune microenvironment alterations in vitiligo. **No new experimental data were generated.**
+The study integrates bulk and single-cell transcriptomic analyses, ensemble machine learning, immune-cell deconvolution, molecular docking, and 100-ns molecular dynamics simulations to construct a putative adverse outcome pathway (AOP) linking predicted 4-tert-butylphenol (4-tBP) interactions with melanocyte dysfunction and immune microenvironment alterations in vitiligo. No new experimental data were generated.
 
-## Repository organisation
-├── 00_docs/ # R sessionInfo(), software versions
-├── 01_bulk_transcriptomics/ # Preprocessing, DEG, WGCNA, target intersection, enrichment
-├── 02_machine_learning/ # 127 ensemble model configurations, SHAP
-├── 03_immune_deconvolution/ # CIBERSORT, gene–immune correlation
-├── 04_single_cell/ # Seurat, annotation, Monocle3 / Monocle2 trajectory
-├── 05_molecular_docking/ # AutoDock Vina input/configs
-├── 06_molecular_dynamics/ # GROMACS .mdp, MMPBSA
-└── 07_figures/ # Plotting scripts for main and supplementary figures
+## Current repository contents
 
-text
+**The current release contains the machine-learning code only**, under [`02_machine_learning/`](02_machine_learning/). It includes:
 
-**Not deposited in this repository:** raw expression matrices are publicly available from GEO; large Seurat / trajectory objects and MD trajectories are available from the corresponding author or from the Zenodo archive associated with the DOI above.
+- expression-matrix preparation, ComBat batch correction, and core-gene splitting;
+- the 127-configuration supervised machine-learning grid;
+- discovery-cohort 5-fold cross-validation and independent external validation;
+- SHAP interpretation of the selected model.
 
-## Software and environment
+| Analysis module | Status in this repository |
+|---|---|
+| Bulk transcriptomics (DEG, WGCNA, target intersection, enrichment) | Not included in this release |
+| Ensemble machine learning (127 configurations) and SHAP | Included in `02_machine_learning/` |
+| Immune deconvolution | Not included in this release |
+| Single-cell RNA-seq processing and trajectory analysis | Not included in this release |
+| Molecular docking and molecular dynamics | Not included in this release |
+| Figure-generation scripts | Not included in this release |
 
-| Tool | Version | Purpose |
-|---|---|---|
-| R | 4.3.0 | Bulk transcriptomics, WGCNA, CIBERSORT, plotting |
-| limma | 3.56.0 | Differential expression |
-| WGCNA | 1.72 | Co-expression network analysis |
-| Seurat | [version] | scRNA-seq processing and clustering |
-| Monocle 3 | [version] | Trajectory inference |
-| Monocle 2 | [version] | Trajectory inference |
-| Python | [version] | SHAP, figure generation |
-| AutoDock Vina | 1.2.0 | Molecular docking |
-| GROMACS | 2022.2 | Molecular dynamics |
-| gmx_MMPBSA | [version] | Binding free energy |
+Raw expression matrices, fitted model objects, SHAP result tables, and PDF figures are not stored in the repository. Public data sources are listed below and in the manuscript's Data Availability statement.
 
-Full `sessionInfo()` output and Python package versions are provided in `00_docs/session_info.txt`.
+## Repository layout
 
-## Quick start
+```text
+.
+├── README.md
+├── LICENSE
+├── CITATION.cff
+├── .gitignore
+└── 02_machine_learning/
+    ├── README.md
+    ├── install_packages.R
+    ├── 00_prepare_data.R
+    ├── 01_train_models.R
+    ├── 02_run_shap.R
+    ├── model_configurations.tsv
+    ├── data/
+    │   └── README.md
+    └── R/
+        ├── utils.R
+        └── models.R
+```
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/pifu-dabai/4tbp_vitiligo.git
-   cd 4tbp_vitiligo
-Bulk transcriptomics (01_bulk_transcriptomics/): download GSE65127, GSE53146, GSE75819 from GEO, place raw files in a local data/ directory (not tracked), then run scripts in numeric order.
+## Data sources
 
-Machine learning (02_machine_learning/): after step 2, run 01_ensemble_models.R; SHAP analysis is in 02_SHAP_analysis.py.
+- Bulk discovery cohorts: GEO `GSE65127`, `GSE53146`, `GSE75819`.
+- Bulk external-validation cohort: GEO `GSE205751`.
+- Single-cell cohorts: GEO `GSE298871`, `GSE203262`; NGDC `PRJCA006797/OMIX691`.
+- Chemical structure: PubChem CID `7393`.
+- Protein structures: AlphaFold `P14679` (TYR), `P16519` (PCSK2), `P10721` (KIT); PDB `5M8O` (TYRP1).
 
-Immune deconvolution (03_immune_deconvolution/): requires CIBERSORT LM22 matrix; see script header for input format.
+Download the required public datasets from their original repositories and place local copies in the untracked `02_machine_learning/data/` directory.
 
-Single-cell (04_single_cell/): download GSE298871, GSE203262, and PRJCA006797/OMIX691; run 01_seurat_processing.R → 02_cell_annotation.R → trajectory scripts.
+## Quick start: machine learning
 
-Docking / MD (05_ and 06_): AlphaFold models for TYR (P14679), PCSK2 (P16519), KIT (P10721) and PDB 5M8O for TYRP1 are used as receptors; see configs/ and .mdp files for parameters.
+```bash
+cd 02_machine_learning
+Rscript install_packages.R
 
-Expected outputs: figures and summary tables corresponding to the manuscript; each script writes outputs to a local results/ directory (not tracked).
+Rscript 00_prepare_data.R \
+  --input-dir data/expression \
+  --genes data/core_genes.txt \
+  --output-dir data
 
-Data availability
-Public datasets used: GSE65127, GSE53146, GSE75819 (bulk discovery), GSE205751 (bulk validation), GSE298871, GSE203262, PRJCA006797/OMIX691 (scRNA-seq). Chemical structure: PubChem CID 7393. Protein structures: AlphaFold (P14679, P16519, P10721) and PDB 5M8O. Details are given in the manuscript's Data Availability statement.
+Rscript 01_train_models.R \
+  --train data/train.csv \
+  --test data/test.csv \
+  --methods model_configurations.tsv \
+  --output-dir results
 
-Code availability and DOI
-This repository is archived on Zenodo under DOI [10.5281/zenodo.XXXXXXX]. The archived release corresponds to the version of the code used for the manuscript. A LICENSE file is included; please cite the DOI if you reuse these scripts.
+Rscript 02_run_shap.R \
+  --results-dir results \
+  --output-dir results/shap
+```
 
-Citation
-If you use these scripts, please cite the manuscript and the Zenodo archive:
+See [`02_machine_learning/README.md`](02_machine_learning/README.md) for input formats, options, outputs, and implementation notes.
 
-[Authors]. [Title]. npj [Journal] (2026). https://doi.org/[manuscript DOI]
-Code archive: https://doi.org/10.5281/zenodo.XXXXXXX
+## Reproducibility notes
 
-Contact
-Corresponding author: [Name, email]
-Issues with the code: please open a GitHub issue.
+The refactored machine-learning code removes hard-coded local paths, does not add Gaussian noise to training or test data, applies scaling and feature selection inside each cross-validation fold, uses training-only parameters for external validation, and computes SHAP values from the selected final model. These corrections can change exact AUC and SHAP values relative to older local outputs. Re-run the scripts before using this repository as the source of a reported numerical result.
+
+## Code and data availability
+
+The current repository contains the machine-learning code only. Other analysis modules and molecular-simulation input files are not deposited in this release; the manuscript's Code Availability and Data Availability statements should be checked against the release version before submission. No Zenodo DOI has been minted for this repository yet.
+
+## Citation
+
+Manuscript citation details are pending acceptance/publication. Until then, cite the manuscript title above and the repository URL:
+
+`https://github.com/pifu-dabai/4tbp_vitiligo`
+
+## Contact
+
+Corresponding author: Shanshan Li, Department of Dermatology and Venereology, First Hospital of Jilin University, Changchun, China. Email: `lishans@jlu.edu.cn`.
+
+For code issues, please open a GitHub issue.
+
+## License
+
+See [`LICENSE`](LICENSE). No permission for reuse or redistribution is granted until the authors specify a license.
