@@ -1,0 +1,20 @@
+# Local data and generated results
+02_machine_learning/data/*
+!02_machine_learning/data/README.md
+02_machine_learning/results/
+02_machine_learning/data/expression/
+*.rds
+*.RDS
+*.RData
+*.Rda
+*.pdf
+*.png
+*.csv
+*.tsv
+!02_machine_learning/model_configurations.tsv
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~

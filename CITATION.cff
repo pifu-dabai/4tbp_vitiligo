@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the associated manuscript and this repository."
+type: software
+title: "4-tBP-associated vitiligo: computational AOP framework"
+authors:
+  - family-names: Wang
+    given-names: Huiwei
+  - family-names: Li
+    given-names: Xin
+  - family-names: Ma
+    given-names: Mingxuan
+  - family-names: Si
+    given-names: Henan
+  - family-names: Han
+    given-names: Bing
+  - family-names: Yao
+    given-names: Lei
+  - family-names: Zhou
+    given-names: Junfeng
+  - family-names: Hao
+    given-names: Qin
+  - family-names: Zhen
+    given-names: Yu
+  - family-names: Li
+    given-names: Shanshan
+repository-code: "https://github.com/pifu-dabai/4tbp_vitiligo"
+version: 0.1.0
+date-released: 2026-12-29
+abstract: "Machine-learning workflow for the 4-tert-butylphenol and vitiligo systems toxicology analysis, including data preparation, 127 model configurations, external validation, and SHAP interpretation."
+keywords:
+  - vitiligo
+  - 4-tert-butylphenol
+  - machine learning
+  - SHAP
+  - transcriptomics
